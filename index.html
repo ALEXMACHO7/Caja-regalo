@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Regalo del Evento</title>
+    <style>
+        /* Reset para evitar fallos de toque en teléfonos */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #111424;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .estado-recompensa {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 35px;
+            padding: 12px 25px;
+            border-radius: 15px;
+            background: #1b1f38;
+            border: 2px solid #ffaa00;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            text-transform: uppercase;
+            max-width: 100%;
+        }
+
+        /* --- NUEVO REGALO ALTAMENTE COMPATIBLE --- */
+        .caja-regalo {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            background-color: #ff3366; /* Cuerpo Rojo */
+            border: 4px solid #cc1144;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Moño Superior */
+        .caja-regalo::before {
+            content: '💝';
+            position: absolute;
+            top: -32px;
+            font-size: 45px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Cintas cruzadas de detalle */
+        .cinta-vertical {
+            position: absolute;
+            top: 0;
+            left: 42%;
+            width: 16%;
+            height: 100%;
+            background-color: #ffaa00;
+        }
+        .cinta-horizontal {
+            position: absolute;
+            top: 42%;
+            left: 0;
+            width: 100%;
+            height: 16%;
+            background-color: #ffaa00;
+        }
+
+        /* --- ANIMACIONES NATIVAS --- */
+        .animacion-espera {
+            animation: latidoEfecto 1.2s infinite ease-in-out;
+        }
+
+        @keyframes latidoEfecto {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+
+        .animacion-abrir {
+            animation: explosionEfecto 0.5s ease forwards;
+        }
+
+        @keyframes explosionEfecto {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); filter: brightness(1.6); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* Pop-up de Recompensa */
+        .pantalla-premio {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.96);
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            padding: 20px;
+        }
+
+        .tarjeta-premio {
+            background: #1c2035;
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            border: 3px solid #ffaa00;
+            box-shadow: 0 0 30px rgba(255, 170, 0, 0.4);
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .imagen-premio {
+            font-size: 75px;
+            margin: 10px 0;
+            display: inline-block;
+            animation: flotarPet 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes flotarPet {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+
+        .boton-cerrar {
+            background-color: #ffaa00;
+            color: #000;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        /* --- INTERFAZ FIJA DE BLOQUEO --- */
+        .contenedor-bloqueo {
+            display: none;
+            background: #1b1f38;
+            border: 2px solid #ff3366;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            width: 100%;
+            max-width: 320px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .indicacion-alex {
+            font-size: 18px;
+            font-weight: bold;
+            color: #00fff0;
+            background: #111424;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 1px dashed #00fff0;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Interfaz 1: Juego Disponible -->
+    <div id="interfaz-juego" style="display: flex; flex-direction: column; align-items: center; width: 100%;">
+        <div class="estado-recompensa">abre el regalo</div>
+        <div class="caja-regalo animacion-espera" id="regalo-btn" onclick="abrirPremioEvento()">
+            <div class="cinta-vertical"></div>
+            <div class="cinta-horizontal"></div>
+        </div>
+    </div>
+
+    <!-- Interfaz 2: Bloqueo Permanente (Para Alex) -->
+    <div class="contenedor-bloqueo" id="interfaz-bloqueo">
+        <h2 style="color: #ff3366; margin-top: 0; font-size: 22px;">¡Recompensa Reclamada!</h2>
+        <p style="color: #ccc; font-size: 15px; margin-bottom: 5px;">Tu premio ya fue asignado:</p>
+        <div id="recompensa-texto" style="font-size: 19px; font-weight: bold; color: #ffaa00; margin: 10px 0;"></div>
+        <div class="indicacion-alex">quita una cap y mándaselo a Alex y reclama tu premio</div>
+    </div>
+
+    <!-- Pop-up emergente de resultado -->
+    <div class="pantalla-premio" id="pantalla-premio">
+        <div class="tarjeta-premio">
+            <h2>¡LOGRADO!</h2>
+            <div id="icono-premio" class="imagen-premio">🎁</div>
+            <p id="texto-premio" style="font-size: 18px; font-weight: bold; margin: 10px 0;"></p>
+            <button class="boton-cerrar" onclick="guardarYBloquearTodo()">Entendido</button>
+        </div>
+    </div>
+
+    <script>
+        const juegoContenedor = document.getElementById("interfaz-juego");
+        const bloqueoContenedor = document.getElementById("interfaz-bloqueo");
+        const regaloBtn = document.getElementById("regalo-btn");
+
+        // Configuración exacta (Suma total = 100%)
+        const premios = [
+            { nombre: "3 regalo pequeño 🎁", icono: "🎁", probabilidad: 0.20 },
+            { nombre: "5 huevos básicos 🥚", icono: "🥚", probabilidad: 0.20 },
+            { nombre: "Premio 1: 200 bucks de saldo 💰", icono: "💰", probabilidad: 0.05 },
+            { nombre: "Premio 2: 400 bucks de saldo 💳", icono: "💳", probabilidad: 0.03 },
+            { nombre: "Premio 3: 600 bucks de saldo 🧳", icono: "🧳", probabilidad: 0.02 },
+            { nombre: "Premio 4: una pet común 🐶", icono: "🐶", probabilidad: 0.35 },
+            { nombre: "Premio 5: una pet poco comun 🐸", icono: "🐸", probabilidad: 0.15 }
+        ];
+
+        // Verificar el estado al abrir la página
+        window.onload = function() {
+            if (localStorage.getItem("eventoCelularAbierto") === "true") {
+                activarBloqueoFijo();
+            }
+        };
+
+        function activarBloqueoFijo() {
+            juegoContenedor.style.display = "none";
+            const premioGuardado = localStorage.getItem("textoPremioGanado") || "Premio Registrado";
+            document.getElementById("recompensa-texto").innerText = premioGuardado;
+            bloqueoContenedor.style.display = "block";
+        }
+
+        function abrirPremioEvento() {
+            if (localStorage.getItem("eventoCelularAbierto") === "true") return;
+
+            // Iniciar animación compatible
+            regaloBtn.classList.remove("animacion-espera");
+            regaloBtn.classList.add("animacion-abrir");
+
+            setTimeout(() => {
+                sortear();
+            }, 450);
+        }
+
+        function sortear() {
+            const azar = Math.random();
+            let suma = 0;
+            let final = premios[premios.length - 1];
+
+            for (let p of premios) {
+                suma += p.probabilidad;
+                if (azar <= suma) {
+                    final = p;
+                    break;
+                }
+            }
+
+            // Guardar permanentemente en memoria del celular
+            localStorage.setItem("eventoCelularAbierto", "true");
+            localStorage.setItem("textoPremioGanado", final.nombre);
+
+            // Cargar interfaz del Pop-up
+            document.getElementById("texto-premio").innerText = "Ganaste: " + final.nombre;
+            document.getElementById("icono-premio").innerText = final.icono;
+
+            // Mostrar Pop-up
+            document.getElementById("pantalla-premio").style.display = "flex";
+        }
+
+        function guardarYBloquearTodo() {
+            document.getElementById("pantalla-premio").style.display = "none";
+            activarBloqueoFijo();
+        }
+    </script>
+</body>
+</html>
